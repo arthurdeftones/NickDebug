@@ -1,0 +1,23 @@
+
+.gradle/
+build/
+out/
+
+run/
+eclipse/
+
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+
+*.log
+nickdebug.log
+
+# Sistema
+.DS_Store
+Thumbs.db

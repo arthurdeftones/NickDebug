@@ -1,0 +1,7 @@
+[{
+  "modid": "nickdebug",
+  "name": "NickDebug",
+  "version": "0.1",
+  "mcversion": "1.8.9",
+  "description": "Debug somente leitura da tab list (nome, UUID, Mojang, scores)."
+}]
