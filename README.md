@@ -71,4 +71,4 @@ Use por sua conta e risco. Leia as regras do servidor antes de usar qualquer mod
 
 ## Licença
 
-Defina uma licença antes de publicar (por exemplo MIT).
+[MIT](LICENSE). Os arquivos do MDK do Forge (`LICENSE-fml.txt`, `MinecraftForge-License.txt` e outros) mantêm as licenças originais.
