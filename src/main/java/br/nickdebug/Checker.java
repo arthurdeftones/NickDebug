@@ -78,7 +78,7 @@ public class Checker {
 
     static class View {
         final List<RowView> rows = new ArrayList<RowView>();
-        int total, nicks, strong, fresh, checking;
+        int total, nicks, strong, fresh, checking, errors;
         String verdict = "AGUARDANDO";
         int color = 0xAAAAAA;
     }
@@ -105,7 +105,7 @@ public class Checker {
     private static final AtomicBoolean selfBusy = new AtomicBoolean();
 
     private final Set<String> present = new HashSet<String>();
-    private final LinkedBlockingQueue<String> queue = new LinkedBlockingQueue<String>();
+    private static final LinkedBlockingQueue<String> queue = new LinkedBlockingQueue<String>();
     private int tickCount;
 
     public Checker() {
@@ -116,7 +116,7 @@ public class Checker {
         }
     }
 
-    static void clearCache() { cache.clear(); failed.clear(); bansTry = 0; }
+    static void clearCache() { cache.clear(); failed.clear(); bansTry = 0; rescan = true; }
 
     @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent e) {
@@ -130,12 +130,14 @@ public class Checker {
                 && System.currentTimeMillis() - lastClose > 300) {
             active = true;
             rescan = true;
+            roomNames = new HashSet<String>();
             openRequested = true;
         }
 
         // abre a janela (tambem usado pelo /nd, que precisa esperar o chat fechar)
         if (openRequested && mc.thePlayer != null && mc.currentScreen == null) {
             openRequested = false;
+            roomNames = new HashSet<String>();
             mc.displayGuiScreen(new NickGui());
         }
 
@@ -173,30 +175,70 @@ public class Checker {
         roomNames = new HashSet<String>(now);
 
         for (String n : now) {
-            if (present.contains(n)) continue;
-            Entry c = cache.get(n);
-            if (c != null && nowMs - c.time < TTL) continue;
-            if (inFlight.add(n)) queue.add(n);
+            if (present.contains(n) && failed.contains(cacheKey(n))) continue;
+            requestLookup(n);
         }
         present.clear();
         present.addAll(now);
+    }
+
+    private static String cacheKey(String name) {
+        return name.toLowerCase(Locale.ROOT);
+    }
+
+    // A pesquisa manual e a sala compartilham cache e fila.
+    static void requestLookup(String name) {
+        if (!NAME.matcher(name).matches()) return;
+        String k = cacheKey(name);
+        Entry c = cache.get(k);
+        if (c != null && System.currentTimeMillis() - c.time < TTL) return;
+        if (inFlight.add(k)) {
+            cache.remove(k);
+            failed.remove(k);
+            queue.add(name);
+        }
+    }
+
+    static RowView inspect(String name) {
+        RowView r = new RowView();
+        r.name = name;
+        String k = cacheKey(name);
+        r.ban = bans.get(k);
+        Entry c = cache.get(k);
+        if (c == null) r.state = failed.contains(k) ? "ERRO" : "CHECANDO";
+        else {
+            r.info = c.info;
+            if ("NICK".equals(c.info.status)) r.state = "NICK";
+            else if (c.info.strong()) r.state = "FORTE";
+            else if (c.info.fresh()) r.state = "NOVA";
+            else r.state = "OK";
+        }
+        return r;
+    }
+
+    static List<String> blacklistHits() {
+        List<String> hits = new ArrayList<String>();
+        for (String name : roomNames) if (Blacklist.contains(name)) hits.add(name);
+        Collections.sort(hits, String.CASE_INSENSITIVE_ORDER);
+        return hits;
     }
 
     private void work() {
         while (true) {
             String n;
             try { n = queue.take(); } catch (InterruptedException ie) { return; }
+            String k = cacheKey(n);
             long t0 = System.currentTimeMillis();
             Info info;
             try { info = lookup(n); } catch (Throwable t) { info = new Info(); }
             log(n, info.status, System.currentTimeMillis() - t0);
             if (info.status.equals("ERR")) {
-                failed.add(n);
+                failed.add(k);
             } else {
-                failed.remove(n);
-                cache.put(n, new Entry(info));
+                failed.remove(k);
+                cache.put(k, new Entry(info));
             }
-            inFlight.remove(n);
+            inFlight.remove(k);
         }
     }
 
@@ -204,20 +246,12 @@ public class Checker {
     static View view() {
         View v = new View();
         for (String n : roomNames) {
-            RowView r = new RowView();
-            r.name = n;
-            r.ban = bans.get(n.toLowerCase());
-            Entry c = cache.get(n);
-            if (c == null) {
-                r.state = failed.contains(n) ? "ERRO" : "CHECANDO";
-                if (r.state.equals("CHECANDO")) v.checking++;
-            } else {
-                r.info = c.info;
-                if (c.info.status.equals("NICK")) { r.state = "NICK"; v.nicks++; }
-                else if (c.info.strong()) { r.state = "FORTE"; v.strong++; }
-                else if (c.info.fresh()) { r.state = "NOVA"; v.fresh++; }
-                else r.state = "OK";
-            }
+            RowView r = inspect(n);
+            if ("CHECANDO".equals(r.state)) v.checking++;
+            else if ("NICK".equals(r.state)) v.nicks++;
+            else if ("FORTE".equals(r.state)) v.strong++;
+            else if ("NOVA".equals(r.state)) v.fresh++;
+            else if ("ERRO".equals(r.state)) v.errors++;
             v.rows.add(r);
         }
         v.total = v.rows.size();
@@ -233,6 +267,7 @@ public class Checker {
         if (v.total == 0) { v.verdict = "AGUARDANDO"; v.color = 0xAAAAAA; }
         else if (v.nicks >= NICK_SKIP) { v.verdict = "PULAR"; v.color = 0xFF5555; }
         else if (v.checking > 0) { v.verdict = "CHECANDO"; v.color = 0xAAAAAA; }
+        else if (v.errors > 0) { v.verdict = "INCOMPLETO"; v.color = 0xFFAA00; }
         else if (v.strong >= STRONG_ATTN) { v.verdict = "ATENCAO"; v.color = 0xFFFF55; }
         else { v.verdict = "JOGAR"; v.color = 0x55FF55; }
         return v;
@@ -308,14 +343,14 @@ public class Checker {
                             String user = str(obj(e, "account"), "username");
                             String reason = str(e, "reason");
                             if (user.length() == 0 || !isHack(reason)) continue;
-                            Ban old = map.get(user.toLowerCase());
+                            Ban old = map.get(cacheKey(user));
                             if (old != null && old.time >= time) continue;
                             Ban b = new Ban();
                             b.reason = reason;
                             b.time = time;
                             b.active = e.has("active") && e.get("active").isJsonPrimitive()
                                     && e.get("active").getAsBoolean();
-                            map.put(user.toLowerCase(), b);
+                            map.put(cacheKey(user), b);
                         }
 
                         String next = str(o, "cursor");

@@ -19,11 +19,13 @@ public class NickGui extends GuiScreen {
 
     private float scale = 1f;
     private int ox, oy;
+    private boolean openingTools;
 
     @Override public boolean doesGuiPauseGame() { return false; }
 
     @Override
     public void onGuiClosed() {
+        if (openingTools) return;
         Checker.active = false;
         Checker.lastClose = System.currentTimeMillis();
     }
@@ -58,6 +60,8 @@ public class NickGui extends GuiScreen {
         drawString(fontRendererObj, "\u00a7lNickDebug \u00a7r\u00a77Bed Wars", ox + 8, oy + 6, 0xFFFFFF);
 
         // botoes
+        Gui.drawRect(ox + W - 166, oy + 4, ox + W - 94, oy + 16, 0xFF334455);
+        drawCenteredString(fontRendererObj, "Ferramentas", ox + W - 130, oy + 6, 0xFFFFFF);
         Gui.drawRect(ox + W - 22, oy + 4, ox + W - 6, oy + 16, 0xFFAA2222);
         drawCenteredString(fontRendererObj, "X", ox + W - 14, oy + 6, 0xFFFFFF);
         Gui.drawRect(ox + W - 88, oy + 4, ox + W - 28, oy + 16, 0xFF334455);
@@ -66,7 +70,8 @@ public class NickGui extends GuiScreen {
         // veredito
         GlStateManager.pushMatrix();
         GlStateManager.translate(ox + 8, oy + 28, 0);
-        GlStateManager.scale(1.6f, 1.6f, 1f);
+        float verdictScale = Math.min(1.6f, 115f / Math.max(1, fontRendererObj.getStringWidth("\u00a7l" + v.verdict)));
+        GlStateManager.scale(verdictScale, verdictScale, 1f);
         drawString(fontRendererObj, "\u00a7l" + v.verdict, 0, 0, v.color);
         GlStateManager.popMatrix();
 
@@ -76,6 +81,10 @@ public class NickGui extends GuiScreen {
         if (v.checking > 0) {
             drawString(fontRendererObj, "checando " + v.checking + "...", ox + 130, oy + 41, 0x888888);
         }
+
+        int hits = Checker.blacklistHits().size();
+        if (hits > 0) drawString(fontRendererObj, "BLACKLIST: " + hits, ox + 8, oy + 44, 0xFF77DD);
+        if (v.errors > 0) drawString(fontRendererObj, "erros: " + v.errors, ox + W - 55, oy + 41, 0xFFAA00);
 
         // cabecalho da tabela
         int ty = oy + 54;
@@ -98,8 +107,10 @@ public class NickGui extends GuiScreen {
             if (r.state.equals("NICK")) Gui.drawRect(ox + 2, y - 1, ox + W - 2, y + 10, 0x50FF0000);
             else if (r.state.equals("FORTE")) Gui.drawRect(ox + 2, y - 1, ox + W - 2, y + 10, 0x30FFFF00);
 
+            boolean blocked = Blacklist.contains(r.name);
+            if (blocked) Gui.drawRect(ox + 2, y - 1, ox + 5, y + 10, 0xFFFF77DD);
             if (r.ban != null) drawString(fontRendererObj, "\u00a7l!", ox + 8, y, 0xFFAA00);
-            drawString(fontRendererObj, r.name, ox + 16, y, r.state.equals("NICK") ? 0xFF5555 : 0xFFFFFF);
+            drawString(fontRendererObj, r.name, ox + 16, y, blocked ? 0xFF77DD : (r.state.equals("NICK") ? 0xFF5555 : 0xFFFFFF));
             drawString(fontRendererObj, label(r.state), ox + 116, y, stateColor(r.state));
             if (r.info != null && r.info.status.equals("OK")) {
                 drawString(fontRendererObj, "" + r.info.level, ox + 170, y, 0xDDDDDD);
@@ -165,6 +176,9 @@ public class NickGui extends GuiScreen {
         } else if (lx >= W - 88 && lx <= W - 28 && ly >= 4 && ly <= 16) {
             Checker.clearCache();
             Checker.rescan = true;
+        } else if (lx >= W - 166 && lx <= W - 94 && ly >= 4 && ly <= 16) {
+            openingTools = true;
+            mc.displayGuiScreen(new NickToolsGui());
         }
     }
 
