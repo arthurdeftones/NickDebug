@@ -1,7 +1,7 @@
 [{
   "modid": "nickdebug",
   "name": "NickDebug",
-  "version": "${version}",
-  "mcversion": "${mcversion}",
-  "description": "Painel somente leitura para Bed Wars: sala, pesquisa e blacklist local."
+  "version": "1.0",
+  "mcversion": "1.8.9",
+  "description": "Analise somente leitura da sala (Bed Wars no Mush): /nick, stats, cla, bans, blacklist e busca."
 }]

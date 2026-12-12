@@ -12,6 +12,9 @@ Mod de cliente (Forge 1.8.9) para o **Bed Wars do Mush**. Mostra, numa janela de
 - Dá um veredito da sala: **PULAR**, **ATENCAO**, **JOGAR** ou **CHECANDO**.
 - Marca com `!` quem tem ban recente por trapaça. Passe o mouse para ver motivo e data.
 - Mostra seu painel pessoal: nível, winstreak, FKDR, e vitórias, XP e níveis do dia.
+- Avisa quando jogadores da sala estão no mesmo clã (e quando são do seu clã). Passe o mouse para ver os membros.
+- **Blacklist:** lista de nicks que você quer evitar. Se um deles entrar na sala, o mod avisa na tela e toca um som, mesmo com a janela fechada. Fica salva em `config/nickdebug-blacklist.txt`.
+- **Busca:** pesquisa qualquer nick dentro do jogo e mostra o perfil e os sinais (sem perfil, forte, conta nova, ban, clã, blacklist).
 
 ## Como usar
 
