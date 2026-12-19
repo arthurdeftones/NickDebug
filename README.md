@@ -1,77 +1,92 @@
 # NickDebug
 
-Mod de cliente (Forge 1.8.9) para o **Bed Wars do Mush**. Mostra, numa janela dentro do jogo, quem está na sala antes da partida começar, para você decidir se pula a fila.
+Um mod de cliente para o Bed Wars do Mush, feito para Minecraft 1.8.9 com Forge.
 
-> Projeto não oficial. Sem relação com o Mush. Somente leitura: o mod não envia comandos, não move o personagem e não automatiza nenhuma ação.
+[Download](https://github.com/arthurdeftones/NickDebug/releases) · [Histórico de versões](CHANGELOG.md)
 
-## O que ele faz
+![Perfil pessoal no NickDebug](docs/screenshots/profile.png)
 
-- Detecta jogadores com `/nick`. O nome falso de um `/nick` não tem perfil na API do Mush e retorna 404.
-- Mostra estatísticas de Bed Wars de cada jogador: nível, FKDR, winstreak e jogos.
-- Marca jogadores fortes e contas novas.
-- Dá um veredito da sala: **PULAR**, **ATENCAO**, **JOGAR** ou **CHECANDO**.
-- Marca com `!` quem tem ban recente por trapaça. Passe o mouse para ver motivo e data.
-- Mostra seu painel pessoal: nível, winstreak, FKDR, e vitórias, XP e níveis do dia.
-- Avisa quando jogadores da sala estão no mesmo clã (e quando são do seu clã). Passe o mouse para ver os membros.
-- **Blacklist:** lista de nicks que você quer evitar. Se um deles entrar na sala, o mod avisa na tela e toca um som, mesmo com a janela fechada. Fica salva em `config/nickdebug-blacklist.txt`.
-- **Busca:** pesquisa qualquer nick dentro do jogo e mostra o perfil e os sinais (sem perfil, forte, conta nova, ban, clã, blacklist).
+O NickDebug surgiu de uma ideia bem simples: conseguir conhecer melhor os jogadores da sala antes de uma partida começar, sem ter que pesquisar cada nick separadamente.
 
-## Como usar
+Com o tempo, fui acrescentando coisas que também sentia falta fora da fila. Hoje, além de consultar os jogadores da sala, é possível acompanhar o próprio perfil, comparar contas e observar a evolução das estatísticas sem sair do jogo.
 
-1. Instale o [Forge 1.8.9](https://files.minecraftforge.net/) (11.15.1.2318).
-2. Baixe o `.jar` em **Releases** e coloque na pasta `.minecraft/mods`.
-3. Entre no Mush e, na sala de espera, aperte **`[`** (ou digite `/nd`).
-4. Aperte `[` de novo, **X** ou **ESC** para fechar. Fechar desliga a checagem.
+## Sala, busca e blacklist
 
-A tecla pode ser trocada em Opções, Controles, categoria **NickDebug**.
+![Painel de jogadores da sala](docs/screenshots/room.png)
 
-Com a janela aberta você não consegue mexer o personagem. Use só na sala de espera e feche antes da partida.
+A aba **Sala** reúne os jogadores presentes na fila e mostra nível, FKDR, winstreak, quantidade de partidas, clã e tipo de conta (original ou pirata). O painel destaca contas novas, jogadores com estatísticas altas, possíveis nicks ocultos e membros de um mesmo clã. Também sinaliza punições recentes encontradas na lista pública consultada pelo mod.
 
-## Como interpretar
+O resumo da sala serve como referência, não como garantia de quem está do outro lado. Um perfil não encontrado pode indicar o uso de `/nick`, mas isso, por si só, não confirma a identidade de ninguém.
 
-| Status | Significado |
-|---|---|
-| `/NICK` | O nome não tem perfil no Mush. Provável `/nick`. |
-| `FORTE` | Nível alto, FKDR alto ou winstreak alta. |
-| `nova` | Conta criada há menos de 2 dias e sem partidas. |
-| `ok` | Perfil normal. |
-| `!` | Ban recente por trapaça na lista pública de punições. |
+Na aba **Busca**, é possível consultar um jogador pelo nickname, mesmo que ele não esteja na sala. A **Blacklist** é uma lista pessoal de jogadores: quando um nome cadastrado aparece na sala, o mod emite um aviso visual e sonoro, inclusive com a janela fechada.
 
-Os limites de "forte" e do veredito ficam no topo de `Checker.java`.
+## Perfil
 
-## Limitações
+O perfil é a parte do mod que mais mudou desde as primeiras versões. A ideia é ter um espaço para acompanhar o que acontece com a sua conta ao longo do tempo, não apenas olhar os números acumulados.
 
-- **Heurística, não prova.** Um 404 na API é um bom sinal de `/nick`, mas não é garantia.
-- **Bans:** a API só oferece uma lista geral das punições do mês, paginada, sem consulta por jogador. O mod lê só as páginas mais recentes (cerca de um dia). Bans antigos não aparecem. O rodapé mostra quantos bans foram lidos.
-- **Entradas falsas:** a tab list do Mush tem entradas que não são jogadores (nome com 8 caracteres hexadecimais). O mod as ignora.
-- **API sem suporte oficial para punições.** Pode mudar ou sair do ar.
-- Em lobbies grandes (mais de 24 jogadores reais na tab list), o mod não checa.
+| Seção | O que você encontra |
+| --- | --- |
+| Resumo | Skin em 3D, rank, clã, tipo de conta, nível, XP restante, vitórias, derrotas, partidas, abates finais, camas quebradas, proporções e progresso do dia. |
+| Objetivos | Calculadora de FKDR, WLR, KDR e BBLR, com possibilidade de considerar derrotas, mortes ou camas perdidas futuras. |
+| Evolução | Histórico das quatro proporções em gráficos de 7, 30 ou 90 dias. |
+| Metas | Objetivos próprios de vitórias, XP, nível, abates finais e camas quebradas, com barras de progresso. |
+| Comparar | Comparação entre dois perfis, com skins, estatísticas lado a lado e um placar. |
+| Recordes | Maior winstreak, melhores resultados diários, maiores proporções observadas e melhor taxa de vitórias registrada em um dia com pelo menos dez partidas observadas. |
 
-## Uso da API
+### Comparação de perfis
 
-Usa os endpoints públicos documentados em
-[Documentação: API - Mush](https://forum.mush.com.br/topic/149525/documentação-api-mush):
+![Comparação de dois jogadores](docs/screenshots/comparison.png)
 
-- `GET /api/player/{nome}`
-- `GET /api/punishments?timerange=month&punishtype=ban`
+Basta informar o nick de outro jogador. O painel compara nível, vitórias, abates finais, WLR, FKDR e camas quebradas. Cada vantagem em uma dessas métricas vale um ponto; empates e valores indisponíveis não pontuam. É uma comparação dos números, não um veredito sobre a habilidade de alguém.
 
-A documentação avisa que uso indevido pode resultar em bloqueio. Por isso o mod usa cache de 15 minutos, poucas consultas em paralelo e atualiza a lista de bans no máximo a cada 10 minutos.
+### Evolução e metas
 
-## Compilar
+![Gráfico de evolução das estatísticas](docs/screenshots/progress.png)
 
-Requisitos: JDK 8 e o MDK do Forge 1.8.9.
+![Metas pessoais e progresso](docs/screenshots/goals.png)
 
-```
+Os registros são guardados localmente, por conta. O histórico começa a ser construído conforme o mod consulta o seu perfil; ele não recupera estatísticas antigas que nunca foram registradas. Alguns recordes, como a maior winstreak, também aproveitam os valores disponíveis no perfil do Mush.
+
+Para quem não está familiarizado com as siglas:
+
+- **KDR:** abates / mortes.
+- **FKDR:** abates finais / mortes finais.
+- **WLR:** vitórias / derrotas.
+- **BBLR:** camas quebradas / camas perdidas.
+
+## Aparência
+
+Há três temas disponíveis: **Obsidiana**, **Aurora** e **Bronze**. A escolha fica salva entre as sessões. A visualização do personagem também tem uma opção para exibir ou ocultar a capa, sem alterar sua aparência durante o jogo.
+
+## Instalação
+
+É necessário utilizar **Minecraft 1.8.9, Forge 11.15.1.2318 e Java 8**.
+
+1. Baixe o arquivo `.jar` na página de [Releases](https://github.com/arthurdeftones/NickDebug/releases).
+2. Coloque-o na pasta `mods` da sua instalação do Forge. Caso já utilize o NickDebug, retire o JAR anterior.
+3. Entre no Mush e pressione `[` ou digite `/nd` para abrir a janela.
+
+O atalho pode ser alterado no menu de controles do Minecraft. Para fechar a janela, utilize a mesma tecla, `Esc` ou o botão X. A janela bloqueia os movimentos do personagem enquanto estiver aberta; feche-a antes de começar a jogar.
+
+## Compilando o projeto
+
+Para quem quiser modificar o código, o projeto utiliza o MDK do Forge 1.8.9 e JDK 8. Com o Java correto configurado, execute na raiz do repositório (Windows):
+
+```powershell
 .\gradlew setupDecompWorkspace
-.\gradlew build
+.\gradlew clean build
 ```
 
-O jar sai em `build/libs`. Use o arquivo sem `-sources`.
+O primeiro comando é necessário ao preparar um workspace novo. O JAR compilado fica em `build/libs/`. Utilize o arquivo que não termina em `-sources.jar`.
 
-## Aviso
+## Algumas observações
 
-Use por sua conta e risco. Leia as regras do servidor antes de usar qualquer mod de cliente. O autor não se responsabiliza por punições.
+O NickDebug é um projeto independente, sem associação oficial com o Mush ou a Mojang. O mod consulta informações e exibe avisos locais; não controla o personagem nem envia comandos automaticamente ao servidor.
+
+As estatísticas podem ficar temporariamente indisponíveis ou desatualizadas. Os sinais da sala são indicativos, e a consulta de punições não cobre todo o histórico de um jogador. Consulte as regras do servidor antes de usar qualquer mod de cliente.
+
+Se encontrar algum problema ou quiser sugerir algo, fique à vontade para abrir uma [issue](https://github.com/arthurdeftones/NickDebug/issues).
 
 ## Licença
 
-[MIT](LICENSE). Os arquivos do MDK do Forge (`LICENSE-fml.txt`, `MinecraftForge-License.txt` e outros) mantêm as licenças originais.
+O código do NickDebug é distribuído sob a [licença MIT](LICENSE.txt). Os componentes do Forge e demais arquivos de terceiros mantêm suas licenças e créditos originais.

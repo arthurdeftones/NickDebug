@@ -1,23 +1,80 @@
-
+# Gradle / ForgeGradle
 .gradle/
-build/
-out/
+/build/
+/out/
+/target/
+/run/
+/runs/
+/eclipse/
+/.minecraft/
+*.class
+*.jar
+# O wrapper precisa continuar versionado
+!/gradle/wrapper/gradle-wrapper.jar
 
-run/
-eclipse/
-
+# IDEs e arquivos locais do workspace
 .idea/
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
 *.iml
 *.ipr
 *.iws
-.classpath
-.project
-.settings/
-.vscode/
+/local.properties
 
+# Dados locais do jogo e do NickDebug
+/config/
+/logs/
+/crash-reports/
+/saves/
+/screenshots/
 *.log
-nickdebug.log
+nickdebug-ranking-dump*.txt
+/ranking.json
+/perfil.json
+/xptable.json
 
-# Sistema
+# Backups e pacotes de atualização
+/.nickdebug-backup*/
+/nickdebug-backup*/
+/NickDebug-backup*/
+/NickDebug-extraido*/
+/NickDebug-correcao*/
+/NickDebug-*/
+*.zip
+*.rar
+*.7z
+*.patch
+*.bak
+*.orig
+*.tmp
+*~
+/instalar.py
+/aplicar.py
+/corrigir.py
+/NickDebug-corrigir-skins.py
+/nickdebug-diagnostico-ranking.py
+
+# Credenciais e arquivos privados
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+/secrets/
+
+# Sistema operacional e caches de scripts
 .DS_Store
 Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc
+
+# A pasta docs/screenshots/ permanece versionável.
+
+/.nickdebug-rankdump-backup-*/

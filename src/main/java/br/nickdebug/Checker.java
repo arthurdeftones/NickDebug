@@ -62,6 +62,7 @@ public class Checker {
         String status = "ERR";   // OK | NICK | ERR
         String rank = "", clan = "", clanTag = "";
         boolean cracked;
+        String accountType = "";
         long level, fkdr, wins, winstreak, maxWs, games, firstLogin, lastLogin;
         long finalKills, bedsBroken;
         long winsDaily, xpDaily, levelDaily;
@@ -573,6 +574,7 @@ public class Checker {
         i.status = "OK";
         JsonObject r = obj(o, "response");
         i.cracked = "cracked".equals(str(obj(r, "account"), "type"));
+        i.accountType = str(obj(r, "account"), "type");
         i.rank = str(obj(r, "rank_tag"), "name");
         i.clan = str(obj(r, "clan"), "name");
         i.clanTag = str(obj(r, "clan"), "tag");

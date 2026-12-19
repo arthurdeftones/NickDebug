@@ -14,7 +14,7 @@ import java.util.List;
 /** Janela do mod: abas Sala, Busca e Blacklist. Fechar desliga as consultas a API. */
 public class NickGui extends GuiScreen {
 
-    private static final int W = 360;
+    private static final int W = 432; // ND13 layout
     private static final int ROW_H = 11;
     private static final int ROWS_Y = 68;        // aba Sala: inicio das linhas
     private static final int[] TAB_X = { 78, 116, 160 };
@@ -94,6 +94,11 @@ public class NickGui extends GuiScreen {
 
     @Override
     protected void mouseClicked(int mx, int my, int btn) throws IOException {
+        if (btn == 0 && in(mx / scale - ox, my / scale - oy, 220, 4, 264, 16)) {
+            mc.displayGuiScreen(new ProfileGui(this));
+            return;
+        }
+
         super.mouseClicked(mx, my, btn);
         if (btn != 0) return;
         float lx = mx / scale - ox;
@@ -124,6 +129,7 @@ public class NickGui extends GuiScreen {
 
     @Override
     public void drawScreen(int mx, int my, float pt) {
+        Theme.load(mc.mcDataDir);
         Checker.View v = Checker.view();
         blList = Blacklist.list();
         List<Checker.Sig> sigs = new ArrayList<Checker.Sig>();
@@ -145,20 +151,24 @@ public class NickGui extends GuiScreen {
 
         // fundo e barra de titulo
         Gui.drawRect(ox - 1, oy - 1, ox + W + 1, oy + h + 1, 0xFF000000);
-        Gui.drawRect(ox, oy, ox + W, oy + h, 0xF0101018);
-        Gui.drawRect(ox, oy, ox + W, oy + 20, 0xFF1E1E2C);
+        Gui.drawRect(ox, oy, ox + W, oy + h, Theme.background());
+        drawGradientRect(ox, oy, ox + W, oy + 20, Theme.header(), Theme.background());
+        Gui.drawRect(ox, oy, ox + W, oy + 1, Theme.accent());
         drawString(fontRendererObj, "\u00a7lNickDebug", ox + 8, oy + 6, 0xFFFFFF);
 
         for (int i = 0; i < 3; i++) {
             Gui.drawRect(ox + TAB_X[i], oy + 4, ox + TAB_X[i] + TAB_W[i], oy + 16,
-                    i == tab ? 0xFF445577 : 0xFF2A2A3A);
+                    i == tab ? Theme.selected() : Theme.tile());
             drawCenteredString(fontRendererObj, TAB_NAME[i], ox + TAB_X[i] + TAB_W[i] / 2, oy + 6,
                     i == tab ? 0xFFFFFF : 0x999999);
         }
+        // NickDebug 1.1 - Perfil
+        Gui.drawRect(ox + 220, oy + 4, ox + 264, oy + 16, Theme.tile());
+        drawCenteredString(fontRendererObj, "Perfil", ox + 242, oy + 6, 0xAAAAAA);
         Gui.drawRect(ox + W - 22, oy + 4, ox + W - 6, oy + 16, 0xFFAA2222);
         drawCenteredString(fontRendererObj, "X", ox + W - 14, oy + 6, 0xFFFFFF);
         if (tab == 0) {
-            Gui.drawRect(ox + W - 88, oy + 4, ox + W - 28, oy + 16, 0xFF334455);
+            Gui.drawRect(ox + W - 88, oy + 4, ox + W - 28, oy + 16, Theme.hover());
             drawCenteredString(fontRendererObj, "Rechecar", ox + W - 58, oy + 6, 0xFFFFFF);
         }
 
@@ -193,7 +203,7 @@ public class NickGui extends GuiScreen {
 
         // cabecalho da tabela
         int ty = oy + 54;
-        Gui.drawRect(ox + 2, ty + 10, ox + W - 2, ty + 11, 0xFF444455);
+        Gui.drawRect(ox + 2, ty + 10, ox + W - 2, ty + 11, Theme.line());
         drawString(fontRendererObj, "Jogador", ox + 16, ty, 0x888888);
         drawString(fontRendererObj, "Status", ox + 116, ty, 0x888888);
         drawString(fontRendererObj, "Nv", ox + 170, ty, 0x888888);
@@ -201,6 +211,7 @@ public class NickGui extends GuiScreen {
         drawString(fontRendererObj, "WS", ox + 248, ty, 0x888888);
         drawString(fontRendererObj, "Jogos", ox + 278, ty, 0x888888);
         drawString(fontRendererObj, "Cla", ox + 314, ty, 0x888888);
+        drawString(fontRendererObj, "Conta", ox + 378, ty, 0xAAAAAA);
 
         int y = ty + 14;
         if (v.rows.isEmpty()) {
@@ -216,6 +227,8 @@ public class NickGui extends GuiScreen {
             if (r.ban != null) drawString(fontRendererObj, "\u00a7l!", ox + 8, y, 0xFFAA00);
             int nameColor = r.blacklisted ? 0xFF55FF : (r.state.equals("NICK") ? 0xFF5555 : 0xFFFFFF);
             drawString(fontRendererObj, r.name, ox + 16, y, nameColor);
+            String ndAccount = r.info == null || !"OK".equals(r.info.status) ? "--" : Theme.account(r.info.accountType);
+            drawString(fontRendererObj, ndAccount, ox + 378, y, "--".equals(ndAccount) ? 0x888888 : 0xDDDDDD);
             if (r.blacklisted) drawString(fontRendererObj, "BLACKLIST", ox + 116, y, 0xFF55FF);
             else drawString(fontRendererObj, label(r.state), ox + 116, y, stateColor(r.state));
             if (r.info != null && r.info.status.equals("OK")) {
@@ -227,14 +240,14 @@ public class NickGui extends GuiScreen {
             if (r.clan.length() > 0) {
                 String tg = "[" + (r.clanTag.length() > 0 ? r.clanTag : r.clan) + "]";
                 int tc = r.myClan ? 0x55FF55 : (r.clanCount >= 2 ? 0x55FFFF : 0x777777);
-                drawString(fontRendererObj, tg, ox + 314, y, tc);
+                drawString(fontRendererObj, fontRendererObj.trimStringToWidth(tg, 60), ox + 314, y, tc);
             }
             y += ROW_H;
         }
 
         // painel pessoal
         y += 4;
-        Gui.drawRect(ox + 2, y, ox + W - 2, y + 1, 0xFF444455);
+        Gui.drawRect(ox + 2, y, ox + W - 2, y + 1, Theme.line());
         Checker.Info me = Checker.selfInfo;
         if (me == null) {
             drawString(fontRendererObj, "Seu perfil: carregando...", ox + 8, y + 6, 0x888888);
@@ -248,9 +261,9 @@ public class NickGui extends GuiScreen {
         }
         String bl;
         if (Checker.bansTime == 0) {
-            bl = "\u00a78Bans: carregando...";
+            bl = "\u00a78Verificando punicoes...";
         } else {
-            bl = "\u00a78Bans lidos: " + Checker.bansCount + " de " + Checker.bansTotal + " (desde "
+            bl = "\u00a78Punicoes verificadas: " + Checker.bansCount + " de " + Checker.bansTotal + " (desde "
                     + new SimpleDateFormat("dd/MM HH:mm").format(new Date(Checker.bansSince)) + ")";
         }
         drawString(fontRendererObj, bl, ox + 8, y + 30, 0x777777);
@@ -288,7 +301,7 @@ public class NickGui extends GuiScreen {
     // ---- caixa de texto ----
 
     private void drawInput(StringBuilder buf, String button, String placeholder) {
-        Gui.drawRect(ox + 8, oy + 28, ox + W - 88, oy + 42, 0xFF666677);
+        Gui.drawRect(ox + 8, oy + 28, ox + W - 88, oy + 42, Theme.line());
         Gui.drawRect(ox + 9, oy + 29, ox + W - 89, oy + 41, 0xFF000000);
         String t = buf.toString();
         boolean cursor = (System.currentTimeMillis() / 500) % 2 == 0;
@@ -339,7 +352,7 @@ public class NickGui extends GuiScreen {
 
         String tag;
         int tagColor;
-        if (i.status.equals("NICK")) { tag = "SEM PERFIL"; tagColor = 0xFF5555; }
+        if (i.status.equals("NICK")) { tag = "PERFIL NAO ENCONTRADO"; tagColor = 0xFF5555; }
         else if (i.strong()) { tag = "FORTE"; tagColor = 0xFFFF55; }
         else if (i.fresh()) { tag = "NOVA"; tagColor = 0xAAAAAA; }
         else { tag = "OK"; tagColor = 0x55FF55; }
@@ -354,7 +367,7 @@ public class NickGui extends GuiScreen {
 
         if (i.status.equals("OK")) {
             String[] left = {
-                "\u00a77Conta: \u00a7f" + (i.cracked ? "pirata" : "premium"),
+                "\u00a77Conta: \u00a7f" + (Theme.account(i.accountType)),
                 "\u00a77Rank: \u00a7f" + (i.rank.length() == 0 ? "-" : i.rank),
                 "\u00a77Cla: \u00a7f" + (i.clan.length() == 0 ? "-" : i.clan),
                 "\u00a77Criada: \u00a7f" + fmtDate(i.firstLogin),
@@ -373,7 +386,7 @@ public class NickGui extends GuiScreen {
             }
             y += 61;
         }
-        Gui.drawRect(ox + 2, y, ox + W - 2, y + 1, 0xFF444455);
+        Gui.drawRect(ox + 2, y, ox + W - 2, y + 1, Theme.line());
         y += 5;
         for (Checker.Sig s : sigs) {
             drawString(fontRendererObj, s.text, ox + 8, y, s.color);
@@ -410,7 +423,7 @@ public class NickGui extends GuiScreen {
     }
 
     private static String label(String s) {
-        if (s.equals("NICK")) return "/NICK";
+        if (s.equals("NICK")) return "/NICK?";
         if (s.equals("FORTE")) return "FORTE";
         if (s.equals("NOVA")) return "nova";
         if (s.equals("OK")) return "ok";
@@ -425,4 +438,6 @@ public class NickGui extends GuiScreen {
         if (s.equals("ERRO")) return 0xFFAA00;
         return 0x999999;
     }
+    // Used only when returning from the Profile tab.
+    void nd11Tab(int value) { tab = value; }
 }

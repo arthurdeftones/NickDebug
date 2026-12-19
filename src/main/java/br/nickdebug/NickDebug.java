@@ -9,7 +9,7 @@ import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import org.lwjgl.input.Keyboard;
 
-@Mod(modid = "nickdebug", name = "NickDebug", version = "1.0",
+@Mod(modid = "nickdebug", name = "NickDebug", version = "1.3",
         clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
 public class NickDebug {
     @EventHandler

@@ -1,7 +1,8 @@
 [{
   "modid": "nickdebug",
   "name": "NickDebug",
-  "version": "1.0",
+  "version": "1.3",
   "mcversion": "1.8.9",
-  "description": "Analise somente leitura da sala (Bed Wars no Mush): /nick, stats, cla, bans, blacklist e busca."
+  "description": "Estatisticas, analise de jogadores e acompanhamento pessoal no Bed Wars do Mush, sem sair do Minecraft."
 }]
+
